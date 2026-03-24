@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Calculator</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:#0f1117;color:#e1e1e6;font-family:'Segoe UI',system-ui,sans-serif;padding:24px 16px}
+  .container{max-width:900px;margin:0 auto}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  h1{font-size:22px;font-weight:700;color:#fff}
+  .sub{margin-top:4px;font-size:12px;color:#6b7280}
+  select{background:#1a1d27;color:#e1e1e6;border:1px solid #2d3140;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;outline:none}
+  .rate-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px 14px;background:#1a1d27;border-radius:8px;border:1px solid #2d3140;font-size:13px;flex-wrap:wrap}
+  .rate-bar input{background:#0f1117;color:#4ade80;border:1px solid #2d3140;border-radius:6px;padding:6px 10px;font-size:14px;outline:none;width:120px;font-weight:600}
+  .rate-bar input:focus{border-color:#4f8fff}
+  .rate-bar a{color:#4f8fff;font-size:12px;text-decoration:none;margin-left:auto;white-space:nowrap}
+  .cycle-row{margin-bottom:18px;display:flex;align-items:center;gap:8px}
+  .cycle-lbl{font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  .cycle-val{font-size:14px;color:#c9cdd5;cursor:pointer;border-bottom:1px dashed #3d4250;padding-bottom:1px}
+  .cycle-inp{background:#1a1d27;color:#e1e1e6;border:1px solid #4f8fff;border-radius:6px;padding:4px 10px;font-size:14px;outline:none;width:260px;display:none}
+  .card{background:#1a1d27;border-radius:12px;padding:20px;margin-bottom:24px;border:1px solid #2d3140}
+  .grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:end}
+  .flbl{display:block;font-size:11px;color:#6b7280;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .finp{width:100%;background:#0f1117;color:#e1e1e6;border:1px solid #2d3140;border-radius:8px;padding:10px 12px;font-size:14px;outline:none;box-sizing:border-box}
+  .finp:focus{border-color:#4f8fff}
+  .amt-box{background:#0f1117;border:1px solid #2d3140;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;color:#4ade80}
+  .actions{margin-top:14px;display:flex;justify-content:flex-end;gap:8px}
+  .btn{border:none;border-radius:8px;padding:9px 24px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-p{background:#4f8fff;color:#fff}
+  .btn-w{background:#f59e0b;color:#fff}
+  .btn-g{background:transparent;color:#6b7280;border:1px solid #2d3140;border-radius:8px;padding:9px 18px;font-size:13px;cursor:pointer}
+  .btn-c{background:#4f8fff;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+  .btn-c.ok{background:#22c55e}
+  .tbl-wrap{background:#fff;border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .tbl{width:100%;border-collapse:collapse;font-family:Calibri,sans-serif;font-size:15px;color:#222}
+  .tbl th,.tbl td{border:1px solid #7eb1e4;padding:6px 10px}
+  .tbl tbody td{padding:4px 10px}
+  .tact{display:flex;justify-content:flex-end;gap:10px}
+  .eb{cursor:pointer;color:#4f8fff;margin-right:8px;font-size:13px;border:none;background:none}
+  .db{cursor:pointer;color:#e74c3c;font-size:13px;border:none;background:none}
+  .empty{text-align:center;padding:48px 20px;color:#3d4250}
+  .empty div{font-size:36px;margin-bottom:10px}
+  .empty p{font-size:13px}
+  #copyTarget{position:absolute;left:-9999px;top:0;background:#fff;color:#000}
+  #copyTarget table{border-collapse:collapse;font-family:Calibri,sans-serif;font-size:14px;background:#fff;color:#000}
+  #copyTarget th,#copyTarget td{border:1px solid #7eb1e4;padding:2px 10px;color:#000;background:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="copyTarget"></div>
+
+  <div class="header">
+    <div>
+      <h1>Payment Calculator</h1>
+      <p class="sub">Calculate, preview & copy table for invoicing</p>
+    </div>
+    <select id="selCur" onchange="changeCurrency()">
+      <option value="USD">$ USD</option>
+      <option value="EUR">€ EUR</option>
+      <option value="GBP">£ GBP</option>
+      <option value="AUD">A$ AUD</option>
+      <option value="CAD">C$ CAD</option>
+      <option value="SGD">S$ SGD</option>
+      <option value="AED">د.إ AED</option>
+      <option value="JPY">¥ JPY</option>
+      <option value="INR">₹ INR</option>
+    </select>
+  </div>
+
+  <div class="rate-bar" id="rateBar">
+    <span style="color:#6b7280;font-weight:600;white-space:nowrap">1 <span id="rateLabel">USD</span> = ₹</span>
+    <input type="number" id="inrRateInput" placeholder="Enter rate" oninput="render()">
+    <a id="googleLink" href="https://www.google.com/search?q=1+USD+to+INR" target="_blank" rel="noopener noreferrer">🔍 Google: 1 USD to INR →</a>
+  </div>
+
+  <div class="cycle-row">
+    <span class="cycle-lbl">Billing Cycle:</span>
+    <span class="cycle-val" id="cycleDisp" onclick="startEditCycle()"></span>
+    <input class="cycle-inp" id="cycleInp" onblur="saveCycle()" onkeydown="if(event.key==='Enter')saveCycle()">
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div><label class="flbl">Name</label><input class="finp" id="iName" type="text" placeholder="Item" onkeydown="if(event.key==='Enter')addItem()"></div>
+      <div><label class="flbl">Rate</label><input class="finp" id="iRate" type="number" placeholder="00.00" oninput="calcPreview()" onkeydown="if(event.key==='Enter')addItem()"></div>
+      <div><label class="flbl">Hours</label><input class="finp" id="iHour" type="text" placeholder="hh:mm" oninput="calcPreview()" onkeydown="if(event.key==='Enter')addItem()"></div>
+      <div><label class="flbl">Additional Amt</label><input class="finp" id="iAdd" type="number" placeholder="00.00" oninput="calcPreview()" onkeydown="if(event.key==='Enter')addItem()"></div>
+      <div><label class="flbl">Amount</label><div class="amt-box" id="amtBox">$0.00</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn-g" id="cancelBtn" style="display:none" onclick="cancelEdit()">Cancel</button>
+      <button class="btn btn-p" id="addBtn" onclick="addItem()">Add</button>
+    </div>
+  </div>
+
+  <div id="tableArea" style="display:none">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th colspan="4" style="text-align:left;font-weight:600;background:#fff" id="tblCycle"></th></tr>
+          <tr style="background:rgba(126,166,206,.3)">
+            <th style="text-align:left">Item</th>
+            <th style="text-align:right">Hours</th>
+            <th style="text-align:right">Amount</th>
+            <th style="width:60px"></th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+        <tfoot>
+          <tr style="font-weight:700">
+            <th style="text-align:left">Total</th>
+            <th style="text-align:right" id="tblTotalH"></th>
+            <th style="text-align:right" id="tblTotalA"></th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="tact">
+      <button class="btn-g" onclick="clearAll()">Clear All</button>
+      <button class="btn-c" id="copyBtn" onclick="copyTable()">📋 Copy Table</button>
+    </div>
+  </div>
+
+  <div class="empty" id="emptyState">
+    <div>📄</div>
+    <p>Add items above to build your invoice table</p>
+  </div>
+</div>
+
+<script>
+const SYM={USD:"$",EUR:"€",GBP:"£",AUD:"A$",CAD:"C$",SGD:"S$",AED:"د.إ",JPY:"¥",INR:"₹"};
+let items=[], cur="USD", editIdx=-1, cycle="";
+
+(function init(){
+  const d=new Date(), m=d.toLocaleString("en-US",{month:"long"}), y=d.getFullYear();
+  const last=new Date(y,d.getMonth()+1,0).getDate();
+  cycle=`1 - ${last} ${m} ${y}`;
+  document.getElementById("cycleDisp").textContent=cycle;
+})();
+
+function changeCurrency(){
+  cur=document.getElementById("selCur").value;
+  const bar=document.getElementById("rateBar");
+  bar.style.display=cur==="INR"?"none":"flex";
+  document.getElementById("rateLabel").textContent=cur;
+  document.getElementById("googleLink").href=`https://www.google.com/search?q=1+${cur}+to+INR`;
+  document.getElementById("googleLink").textContent=`🔍 Google: 1 ${cur} to INR →`;
+  calcPreview(); render();
+}
+
+function startEditCycle(){
+  document.getElementById("cycleDisp").style.display="none";
+  const inp=document.getElementById("cycleInp");
+  inp.style.display="inline"; inp.value=cycle; inp.focus();
+}
+function saveCycle(){
+  cycle=document.getElementById("cycleInp").value||cycle;
+  document.getElementById("cycleDisp").textContent=cycle;
+  document.getElementById("cycleDisp").style.display="inline";
+  document.getElementById("cycleInp").style.display="none";
+  render();
+}
+
+function parseH(v){
+  if(!v)return 0;
+  const p=String(v).trim().split(/[,.:]/);
+  const h=parseFloat(p[0])||0, m=parseFloat(p[1])||0;
+  const t=Math.abs(h)*60+Math.abs(m);
+  return (h<0?-1:1)*t/60;
+}
+function fmtH(v){
+  if(!v)return "0:00";
+  const p=String(v).split(/[,.:]/);
+  return (p[0]||"0")+":"+(p[1]?p[1].padEnd(2,"0").slice(0,2):"00");
+}
+function fmtA(a){
+  const s=SYM[cur]||"$";
+  return (a<0?"-":"")+s+Math.abs(a).toFixed(2);
+}
+function fmtWithINR(a){
+  const r=parseFloat(document.getElementById("inrRateInput").value)||0;
+  if(cur==="INR"||!r)return fmtA(a);
+  return fmtA(a)+" (INR "+(a*r).toFixed(2)+")";
+}
+
+function calcPreview(){
+  const h=parseH(document.getElementById("iHour").value);
+  const r=parseFloat(document.getElementById("iRate").value)||0;
+  const a=parseFloat(document.getElementById("iAdd").value)||0;
+  const amt=h*r+a;
+  const box=document.getElementById("amtBox");
+  box.textContent=fmtA(amt);
+  box.style.color=amt<0?"#ef4444":"#4ade80";
+}
+
+function addItem(){
+  const n=document.getElementById("iName").value.trim();
+  const hr=document.getElementById("iHour").value;
+  const rt=document.getElementById("iRate").value;
+  const ad=document.getElementById("iAdd").value;
+  const hasTime=hr&&rt;
+  const hasAdd=ad&&parseFloat(ad)!==0;
+  if(!n||(!hasTime&&!hasAdd))return;
+
+  const h=parseH(hr), r=parseFloat(rt)||0, a=parseFloat(ad)||0;
+  const amt=h*r+a;
+  const item={name:n,hours:hr,rate:rt,add:ad,amount:amt};
+
+  if(editIdx>=0){items[editIdx]=item;editIdx=-1;}
+  else items.push(item);
+
+  document.getElementById("iName").value="";
+  document.getElementById("iRate").value="";
+  document.getElementById("iHour").value="";
+  document.getElementById("iAdd").value="";
+  document.getElementById("addBtn").textContent="Add";
+  document.getElementById("addBtn").className="btn btn-p";
+  document.getElementById("cancelBtn").style.display="none";
+  calcPreview(); render();
+  document.getElementById("iName").focus();
+}
+
+function editItem(i){
+  const it=items[i];
+  document.getElementById("iName").value=it.name;
+  document.getElementById("iRate").value=it.rate;
+  document.getElementById("iHour").value=it.hours;
+  document.getElementById("iAdd").value=it.add||"";
+  editIdx=i;
+  document.getElementById("addBtn").textContent="Update";
+  document.getElementById("addBtn").className="btn btn-w";
+  document.getElementById("cancelBtn").style.display="inline-block";
+  calcPreview();
+  document.getElementById("iName").focus();
+}
+
+function cancelEdit(){
+  editIdx=-1;
+  document.getElementById("iName").value="";
+  document.getElementById("iRate").value="";
+  document.getElementById("iHour").value="";
+  document.getElementById("iAdd").value="";
+  document.getElementById("addBtn").textContent="Add";
+  document.getElementById("addBtn").className="btn btn-p";
+  document.getElementById("cancelBtn").style.display="none";
+  calcPreview();
+}
+
+function removeItem(i){items.splice(i,1);render();}
+
+function clearAll(){if(confirm("Clear all items?"))items=[];render();}
+
+function render(){
+  const area=document.getElementById("tableArea");
+  const empty=document.getElementById("emptyState");
+  if(!items.length){area.style.display="none";empty.style.display="block";return;}
+  area.style.display="block";empty.style.display="none";
+
+  document.getElementById("tblCycle").textContent="Cycle: "+cycle;
+
+  let tbody="";
+  let totalMins=0, totalAmt=0;
+  items.forEach((it,i)=>{
+    tbody+=`<tr>
+      <td style="text-align:left">${it.name}</td>
+      <td style="text-align:right">${fmtH(it.hours)}</td>
+      <td style="text-align:right">${fmtA(it.amount)}</td>
+      <td style="text-align:center">
+        <button class="eb" onclick="editItem(${i})">✎</button>
+        <button class="db" onclick="removeItem(${i})">✕</button>
+      </td>
+    </tr>`;
+    totalAmt+=it.amount;
+    const p=String(it.hours).split(/[,.:]/);
+    const h=parseInt(p[0])||0, m=parseInt(p[1])||0;
+    const t=Math.abs(h)*60+Math.abs(m);
+    totalMins+=(h<0?-t:t);
+  });
+  document.getElementById("tblBody").innerHTML=tbody;
+
+  const tH=Math.floor(Math.abs(totalMins)/60);
+  const tM=Math.abs(totalMins)%60;
+  document.getElementById("tblTotalH").textContent=(totalMins<0?"-":"")+tH+":"+String(tM).padStart(2,"0");
+  document.getElementById("tblTotalA").textContent=fmtWithINR(totalAmt);
+
+  // Build hidden copy table
+  const b="1px solid #7eb1e4";
+  let ct=`<table style="border-collapse:collapse;font-family:Calibri,sans-serif;font-size:14px;background:#fff;color:#000">
+    <thead><tr style="background:#fff"><th colspan="3" style="border:${b};padding:2px 10px;color:#000;background:#fff">Cycle: ${cycle}</th></tr>
+    <tr style="background:rgba(126,166,206,0.3)"><th style="border:${b};padding:2px 10px;text-align:left;color:#000">Item</th><th style="border:${b};padding:2px 10px;text-align:right;color:#000">Hours</th><th style="border:${b};padding:2px 10px;text-align:right;color:#000">Amount</th></tr></thead><tbody>`;
+  items.forEach(it=>{
+    ct+=`<tr style="background:#fff"><td style="border:${b};padding:2px 10px;text-align:left;color:#000;background:#fff">${it.name}</td><td style="border:${b};padding:2px 10px;text-align:right;color:#000;background:#fff">${fmtH(it.hours)}</td><td style="border:${b};padding:2px 10px;text-align:right;color:#000;background:#fff">${fmtA(it.amount)}</td></tr>`;
+  });
+  ct+=`</tbody><tfoot><tr style="background:#fff"><th style="border:${b};padding:2px 10px;text-align:left;color:#000;background:#fff">Total</th><th style="border:${b};padding:2px 10px;text-align:right;color:#000;background:#fff">${document.getElementById("tblTotalH").textContent}</th><th style="border:${b};padding:2px 10px;text-align:right;color:#000;background:#fff">${fmtWithINR(totalAmt)}</th></tr></tfoot></table>`;
+  document.getElementById("copyTarget").innerHTML=ct;
+}
+
+function copyTable(){
+  const el=document.getElementById("copyTarget");
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  const sel=window.getSelection();
+  sel.removeAllRanges();sel.addRange(range);
+  document.execCommand("copy");
+  sel.removeAllRanges();
+  const btn=document.getElementById("copyBtn");
+  btn.textContent="✓ Copied!";btn.classList.add("ok");
+  setTimeout(()=>{btn.textContent="📋 Copy Table";btn.classList.remove("ok");},2000);
+}
+</script>
+</body>
+</html>
